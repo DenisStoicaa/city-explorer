@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# generat de genereaza.js (laboratorul 4, ex. 5)
+db-mare.json

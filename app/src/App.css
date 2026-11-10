@@ -92,3 +92,119 @@ button {
     background: #e5e7eb;
     color: #1f2937;
 }
+
+/* ===== Laboratorul 4 ===== */
+
+.formular {
+    align-items: flex-start;
+}
+
+.camp {
+    flex: 1;
+    min-width: 0;
+}
+
+.camp input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.cautare {
+    margin-bottom: 1.2rem;
+}
+
+.cautare input {
+    width: 100%;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid #c3c7cf;
+    border-radius: 7px;
+    font: inherit;
+}
+
+/* ===== Exercițiul 3d: stările cererii și greșelile din formular ===== */
+
+.stare {
+    padding: 0.8rem 1rem;
+    border-radius: 9px;
+    background: #eff6ff;
+    color: #1e3a8a;
+}
+
+/* după .stare, ca să schimbe doar culorile */
+.stare.eroare {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.formular input.invalid {
+    border-color: #dc2626;
+    background: #fff5f5;
+}
+
+.eroare-camp {
+    margin: 0.25rem 0 0 0;
+    font-size: 0.8rem;
+    color: #dc2626;
+}
+
+button:disabled {
+    background: #a99fc9;
+    cursor: not-allowed;
+}
+
+.gol {
+    padding: 1.5rem;
+    border: 2px dashed #c3c7cf;
+    border-radius: 10px;
+    text-align: center;
+    color: #6b7280;
+}
+
+/* ===== Exercițiul 5c: butoanele de paginare ===== */
+
+.paginare {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin: 1.5rem 0;
+    color: #4b5563;
+}
+
+/* ===== Exercițiul 4: panoul de statistici ===== */
+
+.panou {
+  margin-bottom: 1.4rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid #d8dbe0;
+  border-radius: 10px; /* greșeala 6: fără unitate, declarația era ignorată */
+}
+
+.panou h2 {
+  margin: 0 0 0.6rem 0;
+  font-size: 1.1rem;
+}
+
+.panou label {
+  font-size: 0.9rem;
+  color: #4b5563;
+}
+
+.panou input {
+  width: 70px;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid #c3c7cf;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.panou ul {
+  margin: 0.7rem 0 0 0;
+  padding-left: 1.1rem;
+  color: #4b5563;
+  font-size: 0.95rem;
+}
+
+/* greșeala 7: aici era o a doua regulă .panou h2 { margin: 0; }, care, fiind
+   scrisă mai jos, anula margin-bottom: 0.6rem de mai sus; a fost ștearsă și
+   marginea de sus e pusă pe 0 în prima regulă */
