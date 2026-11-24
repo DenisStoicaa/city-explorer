@@ -1,47 +1,25 @@
 import { useEffect, useState } from 'react'
+import { getStatistici } from '../api/statistici.js'
 
-// ===== Exercițiul 4: varianta corectată (cele cinci greșeli din cod) =====
+// ===== Laboratorul 5: cifrele se calculează pe server, în SQL (COUNT și SUM) =====
 export default function PanouStatistici() {
-  const [destinatii, setDestinatii] = useState([])
-  const [incarcare, setIncarcare] = useState(true)
-  const [eroare, setEroare] = useState(null)
   const [prag, setPrag] = useState('3')
+  const [tara, setTara] = useState('')
+  const [cifre, setCifre] = useState(null)
+  const [eroare, setEroare] = useState(null)
 
   useEffect(() => {
     async function incarca() {
       try {
-        const response = await fetch('http://localhost:3001/destinatii')
-
-        if (!response.ok) {
-          throw new Error(`Serverul a răspuns cu ${response.status}`)
-        }
-
-        const date = await response.json()
-        setDestinatii(date)
+        setEroare(null)
+        setCifre(await getStatistici(prag, tara.trim()))
       } catch (err) {
         setEroare(err.message)
-      } finally {
-        // greșeala 5: oprirea era în try, deci la eroare rămânea pe „Se încarcă”
-        setIncarcare(false)
       }
     }
 
     incarca()
-  }, [])
-
-  if (incarcare) {
-    return <p className="stare">Se încarcă statisticile...</p>
-  }
-
-  if (eroare) {
-    return <p className="stare eroare">Statistici indisponibile: {eroare}</p>
-  }
-
-  // greșeala 3: „cel puțin” înseamnă >=, nu >
-  const filtrate = destinatii.filter((d) => d.zile >= Number(prag))
-  // greșeala 1: totalul se calculează din cele filtrate, nu din toată lista
-  const totalZile = filtrate.reduce((suma, d) => suma + d.zile, 0)
-  const medie = filtrate.length === 0 ? 0 : totalZile / filtrate.length
+  }, [prag, tara])
 
   return (
     <section className="panou">
@@ -51,23 +29,36 @@ export default function PanouStatistici() {
         Cel puțin{' '}
         <input
           type="number"
+          min="1"
           value={prag}
-          // greșeala 4: setPrag primea evenimentul, nu valoarea câmpului
           onChange={(event) => setPrag(event.target.value)}
         />{' '}
         zile
+      </label>{' '}
+      <label>
+        în țara{' '}
+        <input
+          className="tara"
+          type="text"
+          placeholder="oricare"
+          value={tara}
+          onChange={(event) => setTara(event.target.value)}
+        />
       </label>
 
-      {/* greșeala 2: condiția trebuie să fie booleană și pe lista goală */}
-      {filtrate.length === 0 && (
+      {eroare && <p className="stare eroare">Statistici indisponibile: {eroare}</p>}
+
+      {!eroare && cifre === null && <p className="stare">Se încarcă statisticile...</p>}
+
+      {!eroare && cifre !== null && cifre.destinatii === 0 && (
         <p className="gol">Nicio destinație cu cel puțin {prag} zile.</p>
       )}
 
-      {filtrate.length > 0 && (
+      {!eroare && cifre !== null && cifre.destinatii > 0 && (
         <ul>
-          <li>Destinații: {filtrate.length}</li>
-          <li>Total zile: {totalZile}</li>
-          <li>Media: {medie.toFixed(1)} zile</li>
+          <li>Destinații: {cifre.destinatii}</li>
+          <li>Total zile: {cifre.zile}</li>
+          <li>Media: {cifre.medie.toFixed(1)} zile</li>
         </ul>
       )}
     </section>

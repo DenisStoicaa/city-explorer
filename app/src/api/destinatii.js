@@ -1,13 +1,11 @@
-const API_URL = 'http://localhost:3001'
+// ===== Laboratorul 5, exercițiul 3b: interfața cere acum datele de la serverul Express =====
+const API_URL = 'http://localhost:3000/api'
 
 // ===== Exercițiul 1a: modulul de cereri =====
 
-export const PE_PAGINA = 20
-
-// ===== Exercițiul 5c: cererea paginată =====
-// întoarce obiectul primit de la server ({ data, pages, items, ... }), nu doar lista
-export async function getDestinatii(pagina) {
-    const response = await fetch(`${API_URL}/destinatii?_page=${pagina}&_per_page=${PE_PAGINA}`)
+// ruta de pe server întoarce un tablou simplu, deci varianta fără paginare
+export async function getDestinatii() {
+    const response = await fetch(`${API_URL}/destinatii`)
 
     if (!response.ok) {
         throw new Error(`Serverul a răspuns cu ${response.status}`)

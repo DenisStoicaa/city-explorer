@@ -6,6 +6,7 @@ import {
 import Rezumat from './components/Rezumat.jsx'
 import FormularDestinatie from './components/FormularDestinatie.jsx'
 import Cautare from './components/Cautare.jsx'
+import PanouStatistici from './components/PanouStatistici.jsx'
 import ListaDestinatii from './components/ListaDestinatii.jsx'
 import './App.css'
 
@@ -18,16 +19,12 @@ export default function App() {
     const [seTrimite, setSeTrimite] = useState(false)
     // ===== Exercițiul 3a: textul căutat =====
     const [cautare, setCautare] = useState('')
-    // ===== Exercițiul 5c: paginarea =====
-    const [pagina, setPagina] = useState(1)
-    const [totalPagini, setTotalPagini] = useState(1)
 
     useEffect(() => {
         async function incarca() {
             try {
-                const raspuns = await getDestinatii(pagina)
-                setDestinatii(raspuns.data)
-                setTotalPagini(raspuns.pages)
+                // serverul Express întoarce un tablou simplu, fără paginare
+                setDestinatii(await getDestinatii())
             } catch (error) {
                 setEroare(error.message)
             } finally {
@@ -37,8 +34,7 @@ export default function App() {
         }
 
         incarca()
-        // pagina este folosită în efect, deci o schimbare de pagină aduce o cerere nouă
-    }, [pagina])
+    }, [])
 
     // ===== Exercițiul 1c: marcarea trece întâi prin server =====
     async function handleToggle(id) {
@@ -133,24 +129,8 @@ export default function App() {
             />
             <FormularDestinatie onAdd={handleAdd} seTrimite={seTrimite} />
             <Cautare valoare={cautare} onChange={setCautare} />
+            <PanouStatistici />
             {continut}
-            <div className="paginare">
-                <button
-                    type="button"
-                    onClick={() => setPagina((p) => p - 1)}
-                    disabled={pagina <= 1}
-                >
-                    Înapoi
-                </button>
-                <span>pagina {pagina} din {totalPagini}</span>
-                <button
-                    type="button"
-                    onClick={() => setPagina((p) => p + 1)}
-                    disabled={pagina >= totalPagini}
-                >
-                    Înainte
-                </button>
-            </div>
         </main>
     )
 }

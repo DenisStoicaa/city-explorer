@@ -208,3 +208,9 @@ button:disabled {
 /* greșeala 7: aici era o a doua regulă .panou h2 { margin: 0; }, care, fiind
    scrisă mai jos, anula margin-bottom: 0.6rem de mai sus; a fost ștearsă și
    marginea de sus e pusă pe 0 în prima regulă */
+
+/* ===== Laboratorul 5: câmpul de țară din panou ===== */
+
+.panou input.tara {
+  width: 140px;
+}
