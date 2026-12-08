@@ -1,16 +1,34 @@
 import { useEffect, useState } from 'react'
 import { getNevizitate, totalZile } from './utils/destinatii.js'
 import {
-    getDestinatii, postDestinatie, patchVizitat, deleteDestinatie,
+    getDestinatii, postDestinatie, patchVizitat, stergeDestinatie,
 } from './api/destinatii.js'
+import { citesteSesiune, scrieSesiune, stergeSesiune } from './sesiune.js'
 import Rezumat from './components/Rezumat.jsx'
 import FormularDestinatie from './components/FormularDestinatie.jsx'
 import Cautare from './components/Cautare.jsx'
 import PanouStatistici from './components/PanouStatistici.jsx'
 import ListaDestinatii from './components/ListaDestinatii.jsx'
+import PaginaAutentificare from './components/PaginaAutentificare.jsx'
+import BaraCont from './components/BaraCont.jsx'
 import './App.css'
 
+// ===== Laboratorul 6, exercițiul 3f: refuzul serverului, ca un rând de text =====
+function explica(error) {
+    if (error.message.includes('401')) {
+        return 'Serverul a refuzat operația: sesiunea nu este valabilă.'
+    }
+
+    return `Operația nu a reușit: ${error.message}`
+}
+
 export default function App() {
+    // ===== Laboratorul 6, exercițiul 3c: sesiunea, citită din localStorage la pornire =====
+    // forma cu funcție: citesteSesiune rulează o singură dată, la prima randare
+    const [sesiune, setSesiune] = useState(citesteSesiune)
+    // ===== Laboratorul 6, exercițiul 3f: stare separată pentru erorile de scriere =====
+    // eroare oprește toată pagina; un 401 la o scriere trebuie doar să apară ca mesaj
+    const [eroareOperatie, setEroareOperatie] = useState(null)
     // ===== Exercițiul 1b: cele trei stări ale cererii =====
     const [destinatii, setDestinatii] = useState([])
     const [incarcare, setIncarcare] = useState(true)
@@ -40,10 +58,11 @@ export default function App() {
     async function handleToggle(id) {
         const destinatie = destinatii.find((d) => d.id === id)
         try {
-            const salvata = await patchVizitat(id, !destinatie.vizitat)
+            const salvata = await patchVizitat(id, !destinatie.vizitat, sesiune.token)
             setDestinatii((curent) => curent.map((d) => (d.id === id ? salvata : d)))
+            setEroareOperatie(null)
         } catch (error) {
-            setEroare(error.message)
+            setEroareOperatie(explica(error))
         }
     }
 
@@ -52,25 +71,59 @@ export default function App() {
         setSeTrimite(true)
         try {
             // în stare intră obiectul întors de server, cu id-ul generat de el
-            const salvata = await postDestinatie(destinatie)
+            const salvata = await postDestinatie(destinatie, sesiune.token)
             setDestinatii((curent) => [...curent, salvata])
+            setEroareOperatie(null)
             return true
         } catch (error) {
-            setEroare(error.message)
+            setEroareOperatie(explica(error))
             return false
         } finally {
             setSeTrimite(false)
         }
     }
 
-    async function handleDelete(id) {
+    // ===== Laboratorul 6, exercițiul 3d: cardul dispare abia după confirmarea serverului =====
+    async function handleSterge(id) {
         try {
-            await deleteDestinatie(id)
+            await stergeDestinatie(id, sesiune.token)
             setDestinatii((curent) => curent.filter((d) => d.id !== id))
+            setEroareOperatie(null)
         } catch (error) {
-            setEroare(error.message)
+            setEroareOperatie(explica(error))
         }
     }
+
+    // ===== Laboratorul 6, exercițiul 3c: intrarea, vizitatorul și ieșirea =====
+    function schimbaSesiune(noua) {
+        if (noua) {
+            scrieSesiune(noua)
+        } else {
+            stergeSesiune()
+        }
+        setSesiune(noua)
+        setEroareOperatie(null)
+    }
+
+    function handleIntrare(token, email) {
+        schimbaSesiune({ rol: 'utilizator', email, token })
+    }
+
+    function handleVizitator() {
+        schimbaSesiune({ rol: 'vizitator' })
+    }
+
+    function handleIesire() {
+        schimbaSesiune(null)
+    }
+
+    // întoarcerea devreme stă după toate hook-urile (useState, useEffect)
+    if (!sesiune) {
+        return <PaginaAutentificare onIntrare={handleIntrare} onVizitator={handleVizitator} />
+    }
+
+    // ===== Laboratorul 6, exercițiul 3e: se calculează la fiecare randare =====
+    const autentificat = sesiune.rol === 'utilizator'
 
     if (incarcare) {
         return (
@@ -114,7 +167,8 @@ export default function App() {
             <ListaDestinatii
                 destinatii={afisate}
                 onToggle={handleToggle}
-                onDelete={handleDelete}
+                onSterge={handleSterge}
+                autentificat={autentificat}
             />
         )
     }
@@ -122,12 +176,20 @@ export default function App() {
     return (
         <main>
             <h1>City Explorer</h1>
+            <BaraCont sesiune={sesiune} onIesire={handleIesire} />
             <Rezumat
                 total={destinatii.length}
                 nevizitate={nevizitate.length}
                 zile={totalZile(nevizitate)}
             />
-            <FormularDestinatie onAdd={handleAdd} seTrimite={seTrimite} />
+            {autentificat ? (
+                <FormularDestinatie onAdd={handleAdd} seTrimite={seTrimite} />
+            ) : (
+                <p className="doar-citire">
+                    Formularul de adăugare apare numai după intrarea în cont.
+                </p>
+            )}
+            {eroareOperatie && <p className="stare eroare">{eroareOperatie}</p>}
             <Cautare valoare={cautare} onChange={setCautare} />
             <PanouStatistici />
             {continut}

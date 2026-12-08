@@ -14,10 +14,14 @@ export async function getDestinatii() {
     return response.json()
 }
 
-export async function postDestinatie(d) {
+// Laboratorul 6, ex. 3d: scrierile trimit tokenul în antetul Authorization
+export async function postDestinatie(d, token) {
     const response = await fetch(`${API_URL}/destinatii`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify(d),
     })
 
@@ -29,10 +33,13 @@ export async function postDestinatie(d) {
     return response.json()
 }
 
-export async function patchVizitat(id, vizitat) {
+export async function patchVizitat(id, vizitat, token) {
     const response = await fetch(`${API_URL}/destinatii/${id}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({ vizitat }),
     })
 
@@ -43,9 +50,12 @@ export async function patchVizitat(id, vizitat) {
     return response.json()
 }
 
-// ștergerea de la lucrarea 3, mutată și ea pe server
-export async function deleteDestinatie(id) {
-    const response = await fetch(`${API_URL}/destinatii/${id}`, { method: 'DELETE' })
+// Laboratorul 6, ex. 3d: ștergerea, cu token; 204 nu are corp, deci nu întoarce nimic
+export async function stergeDestinatie(id, token) {
+    const response = await fetch(`${API_URL}/destinatii/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` },
+    })
 
     if (!response.ok) {
         throw new Error(`Serverul a răspuns cu ${response.status}`)

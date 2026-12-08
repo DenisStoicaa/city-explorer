@@ -4,6 +4,8 @@ import { pool } from './db.js'
 import { jurnal } from './jurnal.js'
 import statistici from './rute/statistici.js'
 import raportJurnal from './rute/jurnal.js'
+import auth from './rute/auth.js'
+import { cereToken } from './autentificare.js'
 
 const app = express()
 
@@ -42,7 +44,8 @@ app.get('/api/destinatii/caut', async (req, res) => {
 })
 
 // ===== Exercițiul 2: adăugarea unei destinații =====
-app.post('/api/destinatii', async (req, res) => {
+// Laboratorul 6, ex. 2b: scrierea cere token
+app.post('/api/destinatii', cereToken, async (req, res) => {
     const { oras, tara, zile } = req.body
 
     // a) validarea se face din nou pe server: cea din formular poate fi ocolită
@@ -66,7 +69,8 @@ app.post('/api/destinatii', async (req, res) => {
 })
 
 // ===== Exercițiul 3a: marcarea ca vizitat =====
-app.patch('/api/destinatii/:id', async (req, res) => {
+// Laboratorul 6, ex. 2b: scrierea cere token
+app.patch('/api/destinatii/:id', cereToken, async (req, res) => {
     const id = Number(req.params.id)
     const { vizitat } = req.body
 
@@ -91,8 +95,8 @@ app.patch('/api/destinatii/:id', async (req, res) => {
     res.json(pentruInterfata(randuri[0]))
 })
 
-// ștergerea, folosită de butonul de pe card (din lucrarea 3)
-app.delete('/api/destinatii/:id', async (req, res) => {
+// ===== Laboratorul 6, exercițiul 2c: ștergerea, protejată ca celelalte scrieri =====
+app.delete('/api/destinatii/:id', cereToken, async (req, res) => {
     const [rezultat] = await pool.query('DELETE FROM destinatii WHERE id = ?', [Number(req.params.id)])
 
     if (rezultat.affectedRows === 0) {
@@ -109,6 +113,9 @@ app.all('/api/ecou/:id', (req, res) => {
 
 // ===== Exercițiul 3c: panoul de statistici =====
 app.use('/api/statistici', statistici)
+
+// ===== Laboratorul 6, exercițiul 1a: conturile, după express.json() =====
+app.use('/api/auth', auth)
 
 // ===== Exercițiul 4b: raportul jurnalului =====
 app.use('/api/jurnal', raportJurnal)

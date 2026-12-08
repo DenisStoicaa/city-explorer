@@ -1,4 +1,5 @@
-export default function DestinatieCard({ destinatie, onToggle, onDelete }) {
+// Laboratorul 6 (anexa A.4): butoanele apar doar cu cont; vizitatorul vede o etichetă
+export default function DestinatieCard({ destinatie, onToggle, onSterge, autentificat }) {
     const { id, oras, tara, zile, vizitat } = destinatie
 
     return (
@@ -6,12 +7,19 @@ export default function DestinatieCard({ destinatie, onToggle, onDelete }) {
             <h3>{oras}</h3>
             <p className="tara">{tara}</p>
             <p className="zile">{zile} zile</p>
-            <button type="button" onClick={() => onToggle(id)}>
-                {vizitat ? 'Vizitat' : 'Marchează vizitat'}
-            </button>
-            <button type="button" className="sterge" onClick={() => onDelete(id)}>
-                Șterge
-            </button>
+
+            {autentificat ? (
+                <>
+                    <button type="button" onClick={() => onToggle(id)}>
+                        {vizitat ? 'Vizitat' : 'Marchează vizitat'}
+                    </button>
+                    <button type="button" className="sterge" onClick={() => onSterge(id)}>
+                        Șterge
+                    </button>
+                </>
+            ) : (
+                <p className="eticheta">{vizitat ? 'Vizitat' : 'Nevizitat'}</p>
+            )}
         </article>
     )
 }
